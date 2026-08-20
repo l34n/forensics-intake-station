@@ -1,0 +1,16 @@
+[Unit]
+Description=Forensics live status page
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/default/forensics-status-page
+ExecStart=/usr/bin/python3 /opt/forensics/web/app.py
+Restart=always
+RestartSec=2
+Environment=FORENSICS_STATUS_BIND=10.114.114.31
+Environment=FORENSICS_STATUS_PORT=8088
+
+[Install]
+WantedBy=multi-user.target

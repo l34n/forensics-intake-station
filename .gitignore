@@ -1,0 +1,35 @@
+# Ignore transient/editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local git / env noise
+.env
+.env.*
+.local/
+
+# Host-specific live snapshots kept locally but not published
+config/live-snapshots/
+
+# Runtime / evidence data (not part of this code export)
+reports/
+images/
+maps/
+logs/
+incoming/
+completed/
+failed/
+browse/
+exports/
+queue/
+state/
+locks/
+
+# Local mount or scratch areas if you work inside the repo
+mnt/
+tmp/

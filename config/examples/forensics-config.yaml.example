@@ -1,0 +1,7 @@
+# Public-safe example config for the forensics stack.
+# Copy and adapt for your environment.
+
+root_dir: /mnt/pve/forensics-share/forensics
+batch_id: batch-001
+hash_algo: sha256
+intake_prefix: DRIVE
