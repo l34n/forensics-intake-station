@@ -270,15 +270,71 @@ def completion_info(cid, manifest):
         'resume_command': f'{START_IMAGE_SH} {manifest.get("device") if manifest else "/dev/sdX"} {cid}',
     }
 
+
+def swap_ready_info(active_unit_name, queue_rows, manifest, completion, candidate_rows):
+    checks = {
+        'no_active_unit': not bool(active_unit_name),
+        'queue_empty': len(queue_rows) == 0,
+        'current_case_complete': bool(manifest and manifest.get('status') == 'image_complete'),
+        'current_case_artifacts_complete': bool(completion and all([
+            completion.get('image_complete'),
+            completion.get('hashes_ready'),
+            completion.get('smart_before_ready'),
+            completion.get('smart_after_ready'),
+            completion.get('map_ready'),
+            completion.get('log_ready'),
+            completion.get('completed_snapshot_ready'),
+        ])),
+    }
+    ready = all(checks.values())
+    next_case = queue_rows[0].get('case_id') if queue_rows else None
+    if ready:
+        summary = 'Acquisition pipeline is idle and the current case is fully buttoned up. Safe to swap drives.'
+        reason = 'no_active_unit + queue_empty + complete artifacts'
+    elif active_unit_name:
+        summary = 'Hold the drives where they are. Imaging is still active.'
+        reason = f'active imaging unit: {active_unit_name}'
+    elif queue_rows:
+        summary = 'Do not swap yet. There is still queued work waiting to start.'
+        reason = f'queued case waiting: {next_case}'
+    elif not checks['current_case_complete']:
+        summary = 'Do not swap yet. The current case is not marked image_complete.'
+        reason = 'current case incomplete'
+    else:
+        summary = 'Do not swap yet. Post-image artifacts are not all present.'
+        reason = 'completion artifacts still missing'
+    return {
+        'ready': ready,
+        'summary': summary,
+        'reason': reason,
+        'checks': checks,
+        'next_queued_case': next_case,
+        'detected_candidate_bays': [
+            {
+                'bay': row.get('bay'),
+                'serial': row.get('serial'),
+                'model': row.get('model'),
+                'name': row.get('name'),
+                'device': f"/dev/{row.get('name')}" if row.get('name') else None,
+            }
+            for row in candidate_rows
+        ],
+        'can_run_queue_now': (not active_unit_name) and bool(queue_rows),
+        'next_queue_action': 'Start next queued job now' if ((not active_unit_name) and bool(queue_rows)) else ('Wait for active imaging to finish' if active_unit_name else 'No queued job pending'),
+    }
+
 cid = last_case_id()
 manifest = manifest_for(cid)
 queue = queue_entries()
+active = active_unit()
+candidate_rows = candidates()
+completion = completion_info(cid, manifest)
 payload = {
     'host': socket.gethostname(),
     'time': dt.datetime.now().astimezone().isoformat(),
     'root_dir': str(ROOT_DIR),
     'mount_source': mount_source(),
-    'active_unit': active_unit(),
+    'active_unit': active,
     'queue_depth': len(queue),
     'queue_entries': queue,
     'storage': storage_info(),
@@ -288,11 +344,12 @@ payload = {
     'map_info': map_info(cid),
     'ddrescue_tail': ddrescue_tail(cid),
     'ddrescue_summary': ddrescue_summary(cid),
-    'completion': completion_info(cid, manifest),
+    'completion': completion,
     'triage': triage_summary(cid),
     'recon': recon_summary(cid),
     'queue_forecast': queue_forecast(cid, manifest, queue),
-    'candidates': candidates(),
+    'candidates': candidate_rows,
+    'swap_ready': swap_ready_info(active, queue, manifest, completion, candidate_rows),
     'case_history': case_history(),
 }
 print(json.dumps(payload))

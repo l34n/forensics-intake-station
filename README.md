@@ -29,6 +29,8 @@ Host-specific snapshots and runtime evidence data stay local and are excluded fr
 - durable imaging via `systemd` transient units
 - serialized image queue runner
 - live status dashboard with SSE updates
+- swap-readiness panel that tells the operator when it is safe to pull/swap drives
+- queue-control action to start the next queued imaging job from the dashboard when the runner stalls
 - post-image triage and investigation workflow
 - opaque-image reconnaissance helpers
 - read-only browser GUI for readable filesystems inside saved images
@@ -252,6 +254,13 @@ Once the services are running:
 - status page: `http://<host>:8088/`
 - browse GUI: `http://<host>:8089/`
 
+The status page is not just passive telemetry anymore. It now shows:
+
+- live acquisition and queue state
+- completion-artifact status
+- swap-readiness status, including why a swap is or is not safe yet
+- a queue-start action button for kicking the next queued job when the runner needs a shove
+
 The browse GUI only shows images that have been mounted into the browse tree.
 Readable completed images can be mounted manually with `browse-image.sh`, and newer pipeline runs can auto-mount them after successful triage.
 
@@ -282,7 +291,6 @@ That allows a public GitHub repo to hold the code while local host snapshots and
 ## Current limitations
 
 - this repository is an exported working stack, not yet a polished installer
-- some host values are still embedded in service files or script expectations
 - deployment is file-copy based rather than package-managed
 - investigation quality depends on the underlying filesystem and available host tools
 - opaque or encrypted images will not become browseable unless separately unlocked or decoded
