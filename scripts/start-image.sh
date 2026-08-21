@@ -27,6 +27,6 @@ if [[ -n "$ACTIVE" && "$ACTIVE" != "$UNIT.service" ]]; then
 fi
 printf '%s\n' "$UNIT" > "$STATE_DIR/current_unit_name"
 printf '%s\n' "$CID" > "$STATE_DIR/current_case_id"
-CMD=$(printf "FORENSICS_UNIT_NAME=%q $SCRIPT_DIR/image-drive.sh %q %q; rc=\$?; $SCRIPT_DIR/forensics-queue-runner.sh >/dev/null 2>&1 || true; exit \$rc" "$UNIT" "$DEV" "$CID")
+CMD=$(printf "export FORENSICS_UNIT_NAME=%q; %q %q %q; rc=\$?; %q >/dev/null 2>&1 || true; exit \$rc" "$UNIT" "$SCRIPT_DIR/image-drive.sh" "$DEV" "$CID" "$SCRIPT_DIR/forensics-queue-runner.sh")
 systemd-run --unit="$UNIT" --description="Forensic imaging $CID" --collect /bin/bash -lc "$CMD" >/dev/null
 printf 'unit=%s.service case_id=%s device=%s\n' "$UNIT" "$CID" "$DEV"

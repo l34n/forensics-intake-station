@@ -28,6 +28,7 @@ Host-specific snapshots and runtime evidence data stay local and are excluded fr
 - bay-aware drive intake metadata
 - durable imaging via `systemd` transient units
 - serialized image queue runner
+- automatic queued-job handoff at the end of an imaging run, with a manual dashboard trigger as backup
 - live status dashboard with SSE updates
 - swap-readiness panel that tells the operator when it is safe to pull/swap drives
 - queue-control action to start the next queued imaging job from the dashboard when the runner stalls
