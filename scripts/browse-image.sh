@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
-. /opt/forensics/bin/common.sh
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
+. "$SCRIPT_DIR/common.sh"
 ensure_dirs
 BROWSE_ROOT="$ROOT_DIR/browse"
-BROWSE_STATE_DIR=/var/lib/forensics/browse
 for cmd in jq python3 mount findmnt losetup; do require_cmd "$cmd"; done
 usage(){ echo "usage: browse-image.sh <case-id>" >&2; }
 [[ $# -eq 1 ]] || { usage; exit 1; }

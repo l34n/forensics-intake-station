@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 import os
+import pathlib
 import subprocess
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-BIND = os.environ.get('FORENSICS_STATUS_BIND', '10.114.114.31')
+SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
+STATUS_JSON = pathlib.Path(os.environ.get('FORENSICS_STATUS_JSON', str(SCRIPT_DIR.parent / 'scripts' / 'status-json.sh')))
+BIND = os.environ.get('FORENSICS_STATUS_BIND', '0.0.0.0')
 PORT = int(os.environ.get('FORENSICS_STATUS_PORT', '8088'))
 INDEX_HTML = r'''<!doctype html>
 <html>
@@ -126,7 +129,7 @@ const ev = new EventSource('/events'); ev.onmessage = (e) => { try { render(JSON
 '''
 
 def get_status():
-    cp = subprocess.run(['/opt/forensics/bin/status-json.sh'], capture_output=True, text=True, check=True)
+    cp = subprocess.run([str(STATUS_JSON)], capture_output=True, text=True, check=True)
     return cp.stdout
 
 class Handler(BaseHTTPRequestHandler):

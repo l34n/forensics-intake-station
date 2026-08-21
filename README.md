@@ -99,6 +99,12 @@ Current fields:
 - `hash_algo` — primary hash label
 - `intake_prefix` — case ID prefix
 
+Optional runtime/environment overrides are also documented in:
+
+- `config/examples/forensics-runtime.env.example`
+- `config/examples/forensics-status-page.env.example`
+- `config/examples/forensics-browse-gui.env.example`
+
 ## Setup
 
 For ongoing maintenance after initial install, see `docs/maintenance-workflow.md` and the helper targets in `Makefile`.
@@ -167,11 +173,16 @@ sudo cp systemd/forensics-browse-gui.service /etc/systemd/system/
 ```
 
 By default the status service uses environment lines inside the unit, but the tracked service files also support optional environment files for local overrides.
+The web apps now default to generic bind/root values, so environment files are the preferred place for host-specific settings.
 
 - `/etc/default/forensics-status-page`
 - `/etc/default/forensics-browse-gui`
 - `FORENSICS_STATUS_BIND`
 - `FORENSICS_STATUS_PORT`
+- `FORENSICS_BROWSE_BIND`
+- `FORENSICS_BROWSE_PORT`
+- `FORENSICS_BROWSE_ROOT`
+- `FORENSICS_BROWSE_STATE_DIR`
 
 ### 8. Enable and start the web services
 

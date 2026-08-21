@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-. /opt/forensics/bin/common.sh
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
+. "$SCRIPT_DIR/common.sh"
 ensure_dirs
 for cmd in jq python3; do require_cmd "$cmd"; done
 usage() { echo "usage: queue-case.sh <device> [case-id] [--hold]" >&2; }
@@ -14,7 +15,7 @@ done
 DEV=$(assert_block_device "${ARGS[0]}")
 CID=${ARGS[1]:-}
 if [[ -z "$CID" ]]; then
-  /opt/forensics/bin/intake-drive.sh "$DEV" >/dev/null
+  $SCRIPT_DIR/intake-drive.sh "$DEV" >/dev/null
   CID=$(cat "$STATE_DIR/last_case_id")
 fi
 MANIFEST="$ROOT_DIR/incoming/$CID/manifest.json"
@@ -47,6 +48,6 @@ print(json.dumps({
 }, indent=2))
 PY
 if [[ "$HOLD" -eq 0 ]]; then
-  /opt/forensics/bin/forensics-queue-runner.sh >/dev/null || true
+  $SCRIPT_DIR/forensics-queue-runner.sh >/dev/null || true
 fi
 printf 'queued case_id=%s device=%s file=%s active=%s\n' "$CID" "$DEV" "$QFILE" "${ACTIVE:-none}"

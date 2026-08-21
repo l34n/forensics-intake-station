@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-. /opt/forensics/bin/common.sh
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
+. "$SCRIPT_DIR/common.sh"
 ensure_dirs
 for cmd in jq python3; do require_cmd "$cmd"; done
 usage(){ echo "usage: investigate-case.sh <case-id>" >&2; }
@@ -13,7 +14,7 @@ if [[ "$STATUS" != "image_complete" ]]; then
   echo "case not ready for investigation: status=$STATUS" >&2
   exit 1
 fi
-/opt/forensics/bin/triage-image.sh "$CID" >/dev/null
+$SCRIPT_DIR/triage-image.sh "$CID" >/dev/null
 TDIR="$ROOT_DIR/reports/$CID/triage"
 SUMMARY_JSON="$TDIR/summary.json"
 OUT_CSV="$TDIR/path-hits.csv"

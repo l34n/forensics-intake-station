@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-. /opt/forensics/bin/common.sh
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
+. "$SCRIPT_DIR/common.sh"
 ensure_dirs
 for cmd in ddrescue ddrescuelog jq sha256sum b3sum smartctl lsblk stat flock; do require_cmd "$cmd"; done
 if [[ $# -lt 1 ]]; then echo "usage: image-drive.sh <device> [case-id]" >&2; exit 1; fi
@@ -36,7 +37,7 @@ cleanup() {
 trap cleanup EXIT
 exec > >(tee -a "$LOG") 2>&1
 printf "[%s] imaging start for %s -> %s\n" "$(date -Is)" "$DEV" "$IMG"
-if [[ ! -f "$MANIFEST" ]]; then /opt/forensics/bin/intake-drive.sh "$DEV"; fi
+if [[ ! -f "$MANIFEST" ]]; then $SCRIPT_DIR/intake-drive.sh "$DEV"; fi
 SMART_BEFORE="$RDIR/smart-before.txt"
 SMART_AFTER="$RDIR/smart-after.txt"
 smartctl -x "$DEV" > "$SMART_BEFORE" 2>&1 || true
@@ -62,15 +63,15 @@ rm -rf "$ROOT_DIR/completed/$CID"
 cp -a "$SDIR" "$ROOT_DIR/completed/"
 printf "[%s] imaging complete for %s\n" "$(date -Is)" "$CID"
 printf "[%s] post-image investigation start for %s\n" "$(date -Is)" "$CID"
-/opt/forensics/bin/investigate-case.sh "$CID" >> "$LOG" 2>&1 || printf "[%s] investigate-case failed for %s\n" "$(date -Is)" "$CID" >> "$LOG"
-/opt/forensics/bin/recon-opaque-image.sh "$CID" >> "$LOG" 2>&1 || printf "[%s] recon-opaque-image failed for %s\n" "$(date -Is)" "$CID" >> "$LOG"
+$SCRIPT_DIR/investigate-case.sh "$CID" >> "$LOG" 2>&1 || printf "[%s] investigate-case failed for %s\n" "$(date -Is)" "$CID" >> "$LOG"
+$SCRIPT_DIR/recon-opaque-image.sh "$CID" >> "$LOG" 2>&1 || printf "[%s] recon-opaque-image failed for %s\n" "$(date -Is)" "$CID" >> "$LOG"
 printf "[%s] post-image investigation complete for %s\n" "$(date -Is)" "$CID"
 TRIAGE_SUMMARY="$ROOT_DIR/reports/$CID/triage/summary.json"
 if [[ -f "$TRIAGE_SUMMARY" ]]; then
   TRIAGE_STATUS=$(jq -r '.triage_status // empty' "$TRIAGE_SUMMARY" 2>/dev/null || true)
   if [[ "$TRIAGE_STATUS" == "complete" ]]; then
     printf "[%s] auto-browse start for %s\n" "$(date -Is)" "$CID"
-    /opt/forensics/bin/browse-image.sh "$CID" >> "$LOG" 2>&1 || printf "[%s] browse-image failed for %s\n" "$(date -Is)" "$CID" >> "$LOG"
+    $SCRIPT_DIR/browse-image.sh "$CID" >> "$LOG" 2>&1 || printf "[%s] browse-image failed for %s\n" "$(date -Is)" "$CID" >> "$LOG"
   else
     printf "[%s] auto-browse skipped for %s triage_status=%s\n" "$(date -Is)" "$CID" "$TRIAGE_STATUS"
   fi

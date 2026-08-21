@@ -101,4 +101,5 @@ git commit -m "Describe the change"
 
 Tracked code and docs stay in git.
 Local operational snapshots remain in `config/live-snapshots/` and are ignored by git.
+Local host inventory stays in `.local/hosts.env`, and snapshot archives stay in `.local/snapshot-archive/`.
 That keeps the repository usable as a public codebase while still making it practical to operate a private live system.

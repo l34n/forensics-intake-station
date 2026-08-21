@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
-BROWSE_STATE_DIR=/var/lib/forensics/browse
 python3 - <<'PY'
 import json, pathlib
 root = pathlib.Path('/var/lib/forensics/browse')

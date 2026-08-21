@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
-. /opt/forensics/bin/common.sh
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
+. "$SCRIPT_DIR/common.sh"
 ensure_dirs
 for cmd in jq icat python3; do require_cmd "$cmd"; done
 usage(){ echo "usage: export-case-matches.sh <case-id> <regex> [limit]" >&2; }
 [[ $# -ge 2 && $# -le 3 ]] || { usage; exit 1; }
 CID="$1"; REGEX="$2"; LIMIT="${3:-25}"
 CSV="$ROOT_DIR/reports/$CID/triage/path-hits.csv"
-[[ -f "$CSV" ]] || /opt/forensics/bin/investigate-case.sh "$CID" >/dev/null
+[[ -f "$CSV" ]] || $SCRIPT_DIR/investigate-case.sh "$CID" >/dev/null
 MANIFEST="$ROOT_DIR/incoming/$CID/manifest.json"
 IMG=$(jq -r '.image_path // empty' "$MANIFEST")
 [[ -n "$IMG" && -f "$IMG" ]] || { echo "missing image for case $CID" >&2; exit 1; }

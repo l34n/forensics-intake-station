@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-. /opt/forensics/bin/common.sh
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
+. "$SCRIPT_DIR/common.sh"
 ensure_dirs
 shopt -s nullglob
 count=0
@@ -9,7 +10,7 @@ for manifest in "$ROOT_DIR"/incoming/*/manifest.json; do
   status=$(jq -r '.status // empty' "$manifest")
   if [[ "$status" == "image_complete" ]]; then
     echo "investigating $cid"
-    /opt/forensics/bin/investigate-case.sh "$cid" >/dev/null
+    $SCRIPT_DIR/investigate-case.sh "$cid" >/dev/null
     count=$((count+1))
   fi
 done

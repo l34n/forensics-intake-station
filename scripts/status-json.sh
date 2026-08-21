@@ -1,17 +1,40 @@
 #!/usr/bin/env python3
 import datetime as dt
 import json
+import os
 import pathlib
 import re
+import shlex
 import socket
 import subprocess
 
-ROOT_DIR = pathlib.Path('/mnt/pve/kho-forensics/forensics')
-STATE_DIR = pathlib.Path('/var/lib/forensics/state')
-QUEUE_DIR = pathlib.Path('/var/lib/forensics/queue')
+SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
+CONFIG_FILE = pathlib.Path(os.environ.get('FORENSICS_CONFIG', '/etc/forensics/config.yaml'))
+
+def read_config_value(key: str, default: str | None = None) -> str | None:
+    try:
+        for line in CONFIG_FILE.read_text().splitlines():
+            if line.startswith(f'{key}:'):
+                return line.split(':', 1)[1].strip()
+    except FileNotFoundError:
+        return default
+    return default
+
+ROOT_DIR = pathlib.Path(os.environ.get('ROOT_DIR') or read_config_value('root_dir', '/mnt/pve/forensics-share/forensics')).resolve()
+RUNTIME_BASE = pathlib.Path(os.environ.get('FORENSICS_RUNTIME_BASE', '/var/lib/forensics'))
+STATE_DIR = pathlib.Path(os.environ.get('FORENSICS_STATE_DIR', str(RUNTIME_BASE / 'state')))
+QUEUE_DIR = pathlib.Path(os.environ.get('FORENSICS_QUEUE_DIR', str(RUNTIME_BASE / 'queue')))
+COMMON_SH = SCRIPT_DIR / 'common.sh'
+START_IMAGE_SH = SCRIPT_DIR / 'start-image.sh'
 
 def run(*args):
     return subprocess.run(args, capture_output=True, text=True, check=False)
+
+def run_shell(script: str):
+    return run('bash', '-lc', script)
+
+def common_cmd(func: str, dev: str) -> str:
+    return f'. {shlex.quote(str(COMMON_SH))}; {func} {shlex.quote(dev)}'
 
 def last_case_id():
     p = STATE_DIR / 'last_case_id'
@@ -61,9 +84,9 @@ def candidates():
         if name.startswith(('nvme0n1','nvme1n1','nvme2n1','zd','dm-','loop','md')):
             continue
         dev = '/dev/' + name
-        bay = run('bash', '-lc', f'. /opt/forensics/bin/common.sh; device_bay {dev}').stdout.strip()
-        by_id = run('bash', '-lc', f'. /opt/forensics/bin/common.sh; device_by_id {dev}').stdout.strip()
-        id_path = run('bash', '-lc', f'. /opt/forensics/bin/common.sh; device_id_path {dev}').stdout.strip()
+        bay = run_shell(common_cmd('device_bay', dev)).stdout.strip()
+        by_id = run_shell(common_cmd('device_by_id', dev)).stdout.strip()
+        id_path = run_shell(common_cmd('device_id_path', dev)).stdout.strip()
         rows.append({'name': name, 'type': item.get('TYPE'), 'tran': item.get('TRAN'), 'hotplug': item.get('HOTPLUG'), 'serial': item.get('SERIAL'), 'model': item.get('MODEL'), 'path': item.get('PATH'), 'bay': bay or None, 'by_id': by_id or None, 'id_path': id_path or None})
     return rows
 
@@ -244,7 +267,7 @@ def completion_info(cid, manifest):
         'b3_path': str(b3) if b3.exists() else None,
         'smart_before_path': str(sb) if sb.exists() else None,
         'smart_after_path': str(sa) if sa.exists() else None,
-        'resume_command': f'/opt/forensics/bin/start-image.sh {manifest.get("device") if manifest else "/dev/sdX"} {cid}',
+        'resume_command': f'{START_IMAGE_SH} {manifest.get("device") if manifest else "/dev/sdX"} {cid}',
     }
 
 cid = last_case_id()

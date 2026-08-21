@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-. /opt/forensics/bin/common.sh
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
+. "$SCRIPT_DIR/common.sh"
 ensure_dirs
 for cmd in lsblk blkid fdisk jq smartctl hdparm udevadm blockdev; do require_cmd "$cmd"; done
 if [[ $# -lt 1 ]]; then echo "usage: intake-drive.sh <device>" >&2; exit 1; fi

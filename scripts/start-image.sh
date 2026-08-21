@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-. /opt/forensics/bin/common.sh
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
+. "$SCRIPT_DIR/common.sh"
 ensure_dirs
 require_cmd systemd-run
 usage() { echo "usage: start-image.sh <device> [case-id]" >&2; }
@@ -8,7 +9,7 @@ usage() { echo "usage: start-image.sh <device> [case-id]" >&2; }
 DEV=$(assert_block_device "$1")
 CID=${2:-}
 if [[ -z "$CID" ]]; then
-  /opt/forensics/bin/intake-drive.sh "$DEV" >/dev/null
+  $SCRIPT_DIR/intake-drive.sh "$DEV" >/dev/null
   CID=$(cat "$STATE_DIR/last_case_id")
 fi
 MANIFEST="$ROOT_DIR/incoming/$CID/manifest.json"
@@ -26,6 +27,6 @@ if [[ -n "$ACTIVE" && "$ACTIVE" != "$UNIT.service" ]]; then
 fi
 printf '%s\n' "$UNIT" > "$STATE_DIR/current_unit_name"
 printf '%s\n' "$CID" > "$STATE_DIR/current_case_id"
-CMD=$(printf "FORENSICS_UNIT_NAME=%q /opt/forensics/bin/image-drive.sh %q %q; rc=\$?; /opt/forensics/bin/forensics-queue-runner.sh >/dev/null 2>&1 || true; exit \$rc" "$UNIT" "$DEV" "$CID")
+CMD=$(printf "FORENSICS_UNIT_NAME=%q $SCRIPT_DIR/image-drive.sh %q %q; rc=\$?; $SCRIPT_DIR/forensics-queue-runner.sh >/dev/null 2>&1 || true; exit \$rc" "$UNIT" "$DEV" "$CID")
 systemd-run --unit="$UNIT" --description="Forensic imaging $CID" --collect /bin/bash -lc "$CMD" >/dev/null
 printf 'unit=%s.service case_id=%s device=%s\n' "$UNIT" "$CID" "$DEV"

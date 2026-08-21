@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-. /opt/forensics/bin/common.sh
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
+. "$SCRIPT_DIR/common.sh"
 ensure_dirs
 DRY_RUN=0
 [[ ${1:-} == "--dry-run" ]] && DRY_RUN=1
@@ -20,6 +21,6 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
   printf 'next file=%s case_id=%s device=%s\n' "$NEXT" "$CID" "$DEV"
   exit 0
 fi
-/opt/forensics/bin/start-image.sh "$DEV" "$CID"
+$SCRIPT_DIR/start-image.sh "$DEV" "$CID"
 rm -f "$NEXT"
 printf 'dispatched file=%s case_id=%s\n' "$NEXT" "$CID"

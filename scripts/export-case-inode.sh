@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-. /opt/forensics/bin/common.sh
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
+. "$SCRIPT_DIR/common.sh"
 ensure_dirs
 for cmd in jq icat; do require_cmd "$cmd"; done
 usage(){ echo "usage: export-case-inode.sh <case-id> <start-sector> <inode> <relative-output-name>" >&2; }

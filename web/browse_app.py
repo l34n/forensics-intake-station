@@ -6,10 +6,10 @@ import pathlib
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-BIND = os.environ.get('FORENSICS_BROWSE_BIND', '10.114.114.31')
+BIND = os.environ.get('FORENSICS_BROWSE_BIND', '0.0.0.0')
 PORT = int(os.environ.get('FORENSICS_BROWSE_PORT', '8089'))
-ROOT = pathlib.Path('/mnt/pve/kho-forensics/forensics/browse').resolve()
-STATE_DIR = pathlib.Path('/var/lib/forensics/browse')
+ROOT = pathlib.Path(os.environ.get('FORENSICS_BROWSE_ROOT', '/mnt/pve/forensics-share/forensics/browse')).resolve()
+STATE_DIR = pathlib.Path(os.environ.get('FORENSICS_BROWSE_STATE_DIR', '/var/lib/forensics/browse'))
 TEXT_TYPES = ('text/', 'application/json', 'application/xml', 'application/javascript')
 
 

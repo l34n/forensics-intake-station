@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
-. /opt/forensics/bin/common.sh
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
+. "$SCRIPT_DIR/common.sh"
 ensure_dirs
 usage(){ echo "usage: search-case-paths.sh <case-id> <regex>" >&2; }
 [[ $# -eq 2 ]] || { usage; exit 1; }
 CID="$1"
 REGEX="$2"
 CSV="$ROOT_DIR/reports/$CID/triage/path-hits.csv"
-[[ -f "$CSV" ]] || /opt/forensics/bin/investigate-case.sh "$CID" >/dev/null
+[[ -f "$CSV" ]] || $SCRIPT_DIR/investigate-case.sh "$CID" >/dev/null
 python3 - <<PY
 import csv, re, sys
 path = ${CSV@Q}

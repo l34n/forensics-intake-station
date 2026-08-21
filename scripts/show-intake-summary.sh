@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-. /opt/forensics/bin/common.sh
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
+. "$SCRIPT_DIR/common.sh"
 CID=${1:-$(cat "$STATE_DIR/last_case_id" 2>/dev/null || true)}
 [[ -n "$CID" ]] || { echo "no case id supplied and no last_case_id recorded" >&2; exit 1; }
 MANIFEST="$ROOT_DIR/incoming/$CID/manifest.json"

@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+WEB_DIR=${WEB_DIR:-$(cd -- "$SCRIPT_DIR/../web" && pwd)}
 CONFIG_FILE=${FORENSICS_CONFIG:-/etc/forensics/config.yaml}
 ROOT_DIR=${ROOT_DIR:-$(awk -F': ' '/^root_dir:/{print $2}' "$CONFIG_FILE")}
 BATCH_ID=${BATCH_ID:-$(awk -F': ' '/^batch_id:/{print $2}' "$CONFIG_FILE")}
 HASH_ALGO=${HASH_ALGO:-$(awk -F': ' '/^hash_algo:/{print $2}' "$CONFIG_FILE")}
 INTAKE_PREFIX=${INTAKE_PREFIX:-$(awk -F': ' '/^intake_prefix:/{print $2}' "$CONFIG_FILE")}
-STATE_DIR=/var/lib/forensics/state
-LOCK_DIR=/var/lib/forensics/locks
-QUEUE_DIR=/var/lib/forensics/queue
+RUNTIME_BASE=${FORENSICS_RUNTIME_BASE:-/var/lib/forensics}
+STATE_DIR=${FORENSICS_STATE_DIR:-$RUNTIME_BASE/state}
+LOCK_DIR=${FORENSICS_LOCK_DIR:-$RUNTIME_BASE/locks}
+QUEUE_DIR=${FORENSICS_QUEUE_DIR:-$RUNTIME_BASE/queue}
+BROWSE_STATE_DIR=${FORENSICS_BROWSE_STATE_DIR:-$RUNTIME_BASE/browse}
+BROWSE_ROOT=${FORENSICS_BROWSE_ROOT:-$ROOT_DIR/browse}
 require_cmd() { command -v "$1" >/dev/null 2>&1 || { echo "missing command: $1" >&2; exit 1; }; }
 ensure_dirs() {
   install -d "$ROOT_DIR" "$ROOT_DIR/incoming" "$ROOT_DIR/images" "$ROOT_DIR/logs" "$ROOT_DIR/manifests" "$ROOT_DIR/reports" "$ROOT_DIR/queue" "$ROOT_DIR/maps" "$ROOT_DIR/staging" "$ROOT_DIR/completed" "$ROOT_DIR/failed" "$STATE_DIR" "$LOCK_DIR" "$QUEUE_DIR"

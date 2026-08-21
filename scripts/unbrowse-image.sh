@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-. /opt/forensics/bin/common.sh
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
+. "$SCRIPT_DIR/common.sh"
 BROWSE_ROOT="$ROOT_DIR/browse"
-BROWSE_STATE_DIR=/var/lib/forensics/browse
 usage(){ echo "usage: unbrowse-image.sh <case-id>" >&2; }
 [[ $# -eq 1 ]] || { usage; exit 1; }
 CID="$1"

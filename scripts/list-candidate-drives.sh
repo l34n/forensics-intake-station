@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-. /opt/forensics/bin/common.sh
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
+. "$SCRIPT_DIR/common.sh"
 printf '%-8s %-10s %-8s %-8s %-12s %-22s %-20s %-32s %s\n' BAY DEVICE TYPE TRAN HOTPLUG SERIAL MODEL BY_ID PATH
 while read -r name type tran hotplug serial model path; do
   case "$name" in

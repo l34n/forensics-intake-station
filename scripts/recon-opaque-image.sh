@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-. /opt/forensics/bin/common.sh
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
+. "$SCRIPT_DIR/common.sh"
 ensure_dirs
 for cmd in jq python3 file blkid fdisk hexdump strings; do require_cmd "$cmd"; done
 usage(){ echo "usage: recon-opaque-image.sh <case-id>" >&2; }

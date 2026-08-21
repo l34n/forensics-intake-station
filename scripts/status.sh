@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-. /opt/forensics/bin/common.sh
+SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
+. "$SCRIPT_DIR/common.sh"
 ensure_dirs
 CID=${1:-$(cat "$STATE_DIR/last_case_id" 2>/dev/null || true)}
 echo "== forensic status =="
@@ -32,4 +33,4 @@ if [[ -n "$CID" && -f "$ROOT_DIR/incoming/$CID/manifest.json" ]]; then
   echo
 fi
 echo "-- candidate drives --"
-/opt/forensics/bin/list-candidate-drives.sh || true
+$SCRIPT_DIR/list-candidate-drives.sh || true
